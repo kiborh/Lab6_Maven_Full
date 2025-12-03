@@ -27,4 +27,51 @@ public class GroupRepository extends GenericRepository<Group> {
                 .distinct()
                 .collect(Collectors.toList());
     }
+
+    // compare stream vs parallelStream: get all student names
+    public List<String> allStudentNamesStream() {
+        return items.stream()
+                .flatMap(g -> g.students().stream())
+                .map(Student::name)
+                .distinct()
+                .collect(Collectors.toList());
+    }
+
+    public List<String> allStudentNamesParallel() {
+        return items.parallelStream()
+                .flatMap(g -> g.students().stream())
+                .map(Student::name)
+                .distinct()
+                .collect(Collectors.toList());
+    }
+
+    // compare stream vs parallelStream: average grade across all students
+    public OptionalDouble averageGradeStream() {
+        return items.stream()
+                .flatMap(g -> g.students().stream())
+                .mapToDouble(Student::grade)
+                .average();
+    }
+
+    public OptionalDouble averageGradeParallel() {
+        return items.parallelStream()
+                .flatMap(g -> g.students().stream())
+                .mapToDouble(Student::grade)
+                .average();
+    }
+
+    // count students above threshold
+    public long countStudentsAboveGradeStream(double threshold) {
+        return items.stream()
+                .flatMap(g -> g.students().stream())
+                .filter(s -> s.grade() > threshold)
+                .count();
+    }
+
+    public long countStudentsAboveGradeParallel(double threshold) {
+        return items.parallelStream()
+                .flatMap(g -> g.students().stream())
+                .filter(s -> s.grade() > threshold)
+                .count();
+    }
 }
